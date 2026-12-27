@@ -33,6 +33,23 @@ Until `COMPOSIO_YOUTUBE_ACCOUNT_ID` is set, the Short step is skipped and only s
 
 **Using it in your own copy (fork):** GitHub turns off scheduled workflows in forks. Enable them in your fork's **Actions** tab and add your own keys.
 
+## Option B: make the Short on your paid Colab instead (open models, no video API bill)
+
+`automation/colab_short.ipynb` makes the same kind of Short with open models on your Colab GPU:
+- **Gemini 3.8 Flash** (free tier) plans the scenes.
+- **Kokoro** reads the narration.
+- **Wan 2.2 5B** generates vertical 720p shots.
+- ffmpeg adds bold captions and joins everything.
+- Composio posts the video to YouTube.
+
+1. Open the notebook in Colab: **File → Open notebook → GitHub**, then paste this repository.
+2. Add the secrets listed in its first cell.
+3. Each week, press **Runtime → Run all** on an A100. It takes about an hour.
+
+Colab can't start a run on a schedule, so this option needs that one click a week. GitHub still writes the scripts automatically. Don't set `COMPOSIO_YOUTUBE_ACCOUNT_ID` in GitHub when you use this option, so the paid Short step stays off. Both paths share the same `deliverables/shorts/` log anyway, so a week is never posted twice.
+
+Expect plainer visuals than Flow or Omni: open models are good at simple scenes and weaker at people, hands and fast motion.
+
 ## Cost per week (approximate, check your own billing)
 
 - **Video:** 45 s at 720p × about $0.07/s, so about **$3.15**
