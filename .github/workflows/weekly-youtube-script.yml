@@ -1,12 +1,21 @@
-name: Weekly YouTube script
+name: Weekly YouTube script and Short
 
-# Every Monday, Claude writes the next unwritten week from the 26-week plan
-# (deliverables/ai-tools-channel-plan.md) and commits it to deliverables/.
-# Needs one repository secret: ANTHROPIC_API_KEY.
+# Every Monday:
+#  1. Claude writes the next unwritten week from the 26-week plan
+#     (deliverables/ai-tools-channel-plan.md) into deliverables/.
+#  2. The next script without a Short becomes a 45 s vertical video
+#     (Gemini Omni Flash, the model behind Google Flow) and is posted to YouTube via Composio.
+# Setup: see automation/README.md.
 on:
   schedule:
     - cron: "17 5 * * 1" # Mondays 05:17 UTC
-  workflow_dispatch: # "Run workflow" button for an extra run
+  workflow_dispatch:
+    inputs:
+      privacy:
+        description: "YouTube visibility for this run's Short"
+        type: choice
+        options: [private, unlisted, public]
+        default: private
 
 permissions:
   contents: write
@@ -16,9 +25,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  write-script:
+  weekly:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -26,26 +35,53 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install the Anthropic SDK
-        run: pip install anthropic
+      - name: Install tools
+        run: |
+          pip install anthropic google-genai composio
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
 
-      - name: Self-check
-        run: python automation/weekly_script.py --check
+      - name: Self-checks
+        run: |
+          python automation/weekly_script.py --check
+          python automation/weekly_short.py --check
 
       - name: Write next week's script
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python automation/weekly_script.py
 
+      - name: Make and post the next Short
+        if: vars.COMPOSIO_YOUTUBE_ACCOUNT_ID != ''
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          COMPOSIO_YOUTUBE_ACCOUNT_ID: ${{ vars.COMPOSIO_YOUTUBE_ACCOUNT_ID }}
+          COMPOSIO_USER_ID: ${{ vars.COMPOSIO_USER_ID }}
+          # Manual runs use the chosen input; scheduled runs use the repo variable (default private).
+          YOUTUBE_PRIVACY: ${{ inputs.privacy || vars.YOUTUBE_PRIVACY || 'private' }}
+          SHORT_WORKDIR: ${{ runner.temp }}/short
+        run: python automation/weekly_short.py
+
+      - name: Keep the rendered video for 30 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-video
+          path: ${{ runner.temp }}/short/
+          if-no-files-found: ignore
+          retention-days: 30
+
       - name: Commit and push
+        if: always()
         run: |
           git add deliverables/
           if git diff --cached --quiet; then
-            echo "No new script to commit."
+            echo "Nothing new to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # [skip ci] stops this commit from triggering the repo's other push workflows.
-          git commit -m "Add next weekly YouTube script [skip ci]"
+          git commit -m "Weekly YouTube script and Short [skip ci]"
           git push
