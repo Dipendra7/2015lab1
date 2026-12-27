@@ -1,0 +1,51 @@
+name: Weekly YouTube script
+
+# Every Monday, Claude writes the next unwritten week from the 26-week plan
+# (deliverables/ai-tools-channel-plan.md) and commits it to deliverables/.
+# Needs one repository secret: ANTHROPIC_API_KEY.
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC
+  workflow_dispatch: # "Run workflow" button for an extra run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-youtube-script
+  cancel-in-progress: false
+
+jobs:
+  write-script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the Anthropic SDK
+        run: pip install anthropic
+
+      - name: Self-check
+        run: python automation/weekly_script.py --check
+
+      - name: Write next week's script
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python automation/weekly_script.py
+
+      - name: Commit and push
+        run: |
+          git add deliverables/
+          if git diff --cached --quiet; then
+            echo "No new script to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # [skip ci] stops this commit from triggering the repo's other push workflows.
+          git commit -m "Add next weekly YouTube script [skip ci]"
+          git push
