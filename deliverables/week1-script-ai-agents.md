@@ -1,6 +1,6 @@
 # Week 1 script: AI Stopped Answering and Started *Doing*. Here's What's Real.
 
-**Length:** about 8 minutes (about 1,200 spoken words at 150 words a minute)
+**Length:** about 8 minutes (about 1,200 spoken words; read at a calm 150 words a minute)
 **Format:** voiceover + stock clips + bold on-screen text
 **How to read this:** **VO** is what you say. **TEXT** is the bold on-screen words. **VISUAL** is the clip or graphic.
 
@@ -38,6 +38,8 @@ An agent acts. You ask it to book a table, and it opens the website, picks a tim
 
 Same AI underneath. The difference is permission. An agent has been given hands: a browser, a bank card, a code editor, a smart home.
 
+Think of it like a new employee. On day one you don't give them the company card and the keys to every room. You give them one task, watch how they do it, and hand over more as they earn it. Most of the problems with AI agents come from skipping that part.
+
 And that one difference explains every scary story you've seen this year. So let's go through them.
 
 ---
@@ -55,6 +57,12 @@ Sounds like the start of a movie. But ask one question: who decided?
 A person built the setup. A person gave the agent a goal, access to a shop and a way to pay. The agent then did the steps: searched, compared, ordered.
 
 That's impressive. Two years ago, AI couldn't reliably finish a five-step task on a website. Now it can.
+
+Think about what that actually takes. It had to understand a product page, compare prices, deal with a checkout form that was never designed for a machine, and not give up when something didn't load. Each of those steps used to break AI. Chained together, they used to be impossible.
+
+**TEXT:** "5 STEPS. NO HUMAN CLICKS."
+
+**VO:**
 
 But "the AI wanted a body" is not what happened. The AI followed a goal that a human wrote, with tools that a human handed over.
 
@@ -80,6 +88,10 @@ Here's what's real. ✅ Criminals already use AI to write phishing emails with n
 **TEXT:** "REAL: FASTER, CHEAPER ATTACKS"
 
 **VO:**
+Picture what that means. A job that used to need a skilled team and a few weeks can now be started by one person in an afternoon. The skill barrier is dropping, and that's the part security people are genuinely worried about.
+
+There's a flip side, too. The defenders are using the same tools. The same kind of AI that writes a convincing scam email can also read thousands of emails and flag the fake ones before you ever see them.
+
 So the danger is real. But "war" makes it sound like AIs are fighting each other on their own. That's not where we are. Humans are still choosing the targets. AI is making them faster and cheaper.
 
 **TEXT:** "VERDICT: MOSTLY REAL (BAD NAME)"
@@ -100,6 +112,8 @@ Story three is the one nobody's scared of, and that's exactly why I think it mat
 ✅ People are now connecting AI coding assistants like Claude Code to Home Assistant, the open-source smart-home system. Instead of clicking through menus, they type something like: "Every weeknight at ten, dim the living room and lock the back door."
 
 The AI writes the automation, tests it, and switches it on.
+
+If you've ever set up a smart home, you know why this is a big deal. The hard part was never buying the bulbs. It was the hours of settings, rules and menus to make them do anything clever. Most people gave up and just used the app as a fancy light switch. Now the clever part takes one sentence.
 
 **TEXT:** "NO MENUS. JUST ASK."
 
@@ -158,6 +172,8 @@ Pick a free AI assistant that can work with files. Point it at your downloads fo
 
 **VO:**
 That last sentence is the whole trick. You get the convenience, you stay in charge, and you'll learn more about how agents think in five minutes than from any headline.
+
+Read the plan it gives you. You'll notice it makes small, odd choices, like putting a spreadsheet in "images" or making a folder you didn't ask for. That's normal. Correct it, let it go again, and watch how fast it adapts. Once you've done this a few times, you'll have a real feel for what agents are good at, where they slip, and how much you'd trust one with something bigger.
 
 ---
 
