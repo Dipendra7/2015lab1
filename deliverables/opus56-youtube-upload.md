@@ -1,6 +1,6 @@
 # Claude Opus 5.6 video: YouTube upload kit
 
-**Video file:** `deliverables/opus56-10min-video.mp4` (about 10:25, 1080p)
+**Video file:** `deliverables/opus56-10min-video.mp4` (about 10:32, 1080p)
 
 ## Title options
 1. Claude Opus 5.6 Is Here: Benchmarks vs GPT-6.3, Free vs Paid, and 10 Builds to Try
@@ -17,11 +17,11 @@ Benchmark numbers come from Anthropic's own announcement (mostly at each model's
 0:00 Intro
 0:53 What launched
 2:24 Who gets what
-3:17 Benchmarks
-5:28 What changed
-7:11 How to test it fairly
-8:05 10 day-one builds
-9:18 Verdict
+3:19 Benchmarks
+5:29 What changed
+7:15 How to test it fairly
+8:13 10 day-one builds
+9:27 Verdict
 
 **Sources**
 - Anthropic announcement: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
@@ -29,7 +29,7 @@ Benchmark numbers come from Anthropic's own announcement (mostly at each model's
 
 Which build would you try first? Tell me in the comments.
 
-Not sponsored. Host segments made with Google Flow; narration voice is AI-generated.
+Not sponsored. Host segments made with Google Flow; narration is an AI voice cloned from the Flow host.
 
 ## Tags
 claude opus 5.6, claude sonnet 5.6, anthropic, gpt-6.3 astra, gemini 4 neon, ai news, ai benchmarks, claude 3d builds, ai tools

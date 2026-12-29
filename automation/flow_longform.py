@@ -374,7 +374,9 @@ def build(upload_dir, om_dir, voice_dir=None):
         voice_db = TARGET_LUFS - lufs(vd / "all.wav")  # one gain for every line keeps the delivery's dynamics
 
         def speak(ch_i, b_i, s_i, s):
-            return gain(decode(vd / f"{ch_i}-{b_i}-{s_i}.wav"), voice_db)
+            pcm = gain(decode(vd / f"{ch_i}-{b_i}-{s_i}.wav"), voice_db)
+            loud = np.flatnonzero(np.abs(pcm) > 600)  # trim the model's lead-in/tail silence; our pauses set the rhythm
+            return pcm[max(0, loud[0] - 1200): loud[-1] + 2400] if len(loud) else pcm
     else:
         from piper import PiperVoice, SynthesisConfig
         voice = PiperVoice.load(str(Path.home() / ".piper/models/en_US-ryan-high.onnx"))
@@ -457,6 +459,14 @@ def build(upload_dir, om_dir, voice_dir=None):
     return t, chapters, missing
 
 
+def export_lines(path):
+    """Every narrated sentence in order, for voice cloning (automation/colab_voice.ipynb)."""
+    lines = [{"id": f"{c}-{b}-{s}", "text": speakable(x)} for c, (_, beats) in enumerate(STORY)
+             for b, beat in enumerate(beats) if beat[0] != "clip" for s, x in enumerate(sentences(beat[0]))]
+    Path(path).write_text(json.dumps(lines, indent=1))
+    return lines
+
+
 if __name__ == "__main__":
     check()
     if len(sys.argv) > 2:
@@ -465,10 +475,3 @@ if __name__ == "__main__":
         for name, s in chapters:
             print(f"{int(s // 60)}:{int(s % 60):02d} {name}")
 
-
-def export_lines(path):
-    """Every narrated sentence in order, for voice cloning (automation/colab_voice.ipynb)."""
-    lines = [{"id": f"{c}-{b}-{s}", "text": speakable(x)} for c, (_, beats) in enumerate(STORY)
-             for b, beat in enumerate(beats) if beat[0] != "clip" for s, x in enumerate(sentences(beat[0]))]
-    Path(path).write_text(json.dumps(lines, indent=1))
-    return lines
