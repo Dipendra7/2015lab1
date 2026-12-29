@@ -4,7 +4,8 @@ The Flow clips play with their own audio as the host's lines; between them a Pip
 narrator carries the researched script over OpenMontage cards, charts, stills taken
 from the Flow clips, and free Mixkit stock footage.
 
-Usage: <openmontage .venv python> flow_longform.py FLOW_UPLOAD_DIR OPENMONTAGE_DIR
+Usage: <openmontage .venv python> flow_longform.py FLOW_UPLOAD_DIR OPENMONTAGE_DIR [VOICE_DIR]
+Render: npx remotion render src/FlowStyle.tsx FlowStyle OUT --props public/opus56/props.json
 Writes remotion-composer/public/opus56/{props.json,narration.wav} and prints chapters.
 Facts: anthropic.com/claude-opus-5-6-and-sonnet-5-6 and the Dec 21 2026 Claude changelog.
 """
@@ -27,8 +28,12 @@ CLIPS = {  # name -> upload file prefix, with the line the host says
 STILLS = {  # name -> (clip, second): sharp frames reused as B-roll
     "marble": ("demos", 0.3), "laser": ("demos", 2.0), "forge": ("demos", 3.7),
     "stadium": ("method", 0.3), "hologram": ("method", 2.0), "portal": ("method", 3.7),
-    "cad": ("rollout", 2.0), "cad2": ("rollout", 3.7), "dash": ("hook", 2.0),
+    "cad": ("rollout", 2.0), "cad2": ("rollout", 3.7), "dash": ("hook", 2.0), "studio": ("rules", 0.1),
 }
+# 1-second moments of the Flow clips, slowed 4x with motion interpolation: the stock-footage replacement
+BROLL = [("hook", 1.0), ("hook", 2.0), ("rollout", 2.6), ("method", 0.1), ("method", 2.3),
+         ("demos", 0.1), ("demos", 1.1), ("demos", 2.1), ("demos", 3.0), ("hook", 1.5)]
+TARGET_LUFS = -16.0
 BLUE, GREEN, PINK, YELLOW, GREY = "#38BDF8", "#34D399", "#F472B6", "#FACC15", "#64748B"
 
 
@@ -323,10 +328,17 @@ def check():
     return words
 
 
-def build(upload_dir, om_dir):
-    from piper import PiperVoice, SynthesisConfig
-    sys.path.insert(0, str(om_dir))
-    from openmontage_long_video import fill, probe  # same folder as this file
+def lufs(path):
+    err = subprocess.run(["ffmpeg", "-i", str(path), "-af", "loudnorm=print_format=json", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    return float(json.loads(err[err.rindex("{"):])["input_i"])
+
+
+def gain(pcm, db):
+    return np.clip(pcm.astype(np.float32) * 10 ** (db / 20), -32768, 32767).astype(np.int16)
+
+
+def build(upload_dir, om_dir, voice_dir=None):
 
     pub = Path(om_dir) / "remotion-composer/public"
     out = pub / "opus56"
@@ -341,25 +353,37 @@ def build(upload_dir, om_dir):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(sec), "-i", str(clip_files[clip]), "-frames:v", "1",
                         "-vf", "scale=1920:-1:flags=lanczos", str(out / "flow" / f"{name}.png")], check=True)
 
-    # stock footage for every query the storyboard names
-    queries = sorted({v.get("stock") or v.get("backgroundVideo", "")[7:] for _, beats in STORY for b in beats
-                      if b[0] != "clip" for v in b[1] if v.get("stock") or v.get("backgroundVideo")})
-    from tools.video.direct_clip_search import DirectClipSearch
-    res = DirectClipSearch().execute({"output_dir": str(out / "stock"), "sources": ["mixkit"],
-                                      "queries": [{"query": q, "slot_id": q} for q in queries],
-                                      "clips_per_query": 3, "filters": {"min_width": 1280}, "timeout_seconds": 1500})
-    if not res.success:
-        raise SystemExit(res.error)
-    pool = {}
-    for c in res.data["clips"]:
-        d = probe(c["path"])
-        if d >= 4:
-            pool.setdefault(c["slot_id"], []).append((str(Path(c["path"]).relative_to(pub)), d))
-    every = [x for v in pool.values() for x in v]
-    missing = [q for q in queries if q not in pool]
+    broll = []
+    for i, (clip, sec) in enumerate(BROLL):  # 1 s of source -> 4 s of smooth slow motion
+        dst = out / "flow" / f"broll{i}.mp4"
+        if not dst.exists():
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(sec), "-t", "1", "-i", str(clip_files[clip]), "-an",
+                            "-vf", "setpts=4*PTS,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,scale=1920:1080:flags=lanczos",
+                            "-c:v", "libx264", "-crf", "16", str(dst)], check=True)
+        broll.append(str(dst.relative_to(pub)))
+    missing = []
 
-    voice = PiperVoice.load(str(Path.home() / ".piper/models/en_US-ryan-high.onnx"))
-    cfg = SynthesisConfig(length_scale=0.92)
+    if voice_dir:  # host voice cloned on Colab (colab_voice.ipynb): one wav per sentence id
+        vd = Path(voice_dir)
+        ids = [l["id"] for l in export_lines(vd / "lines.json")]
+        missing_lines = [i for i in ids if not (vd / f"{i}.wav").exists()]
+        assert not missing_lines, f"missing voice lines: {missing_lines[:5]}"
+        listing = vd / "all.txt"
+        listing.write_text("".join(f"file '{(vd / (i + '.wav')).resolve()}'\n" for i in ids))
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listing), str(vd / "all.wav")], check=True)
+        voice_db = TARGET_LUFS - lufs(vd / "all.wav")  # one gain for every line keeps the delivery's dynamics
+
+        def speak(ch_i, b_i, s_i, s):
+            return gain(decode(vd / f"{ch_i}-{b_i}-{s_i}.wav"), voice_db)
+    else:
+        from piper import PiperVoice, SynthesisConfig
+        voice = PiperVoice.load(str(Path.home() / ".piper/models/en_US-ryan-high.onnx"))
+        cfg = SynthesisConfig(length_scale=0.92)
+
+        def speak(ch_i, b_i, s_i, s):
+            pcm = np.concatenate([np.frombuffer(c.audio_int16_bytes, dtype=np.int16)
+                                  for c in voice.synthesize(speakable(s), cfg)])
+            return np.interp(np.arange(0, len(pcm), voice.config.sample_rate / RATE), np.arange(len(pcm)), pcm).astype(np.int16)
     audio, t = [], 0.0
     cuts, captions, overlays, chapters = [], [], [], []
     uses = {}
@@ -372,11 +396,9 @@ def build(upload_dir, om_dir):
     def silence(sec):
         add(np.zeros(int(RATE * sec), dtype=np.int16))
 
-    def stock_for(q, i):
-        clips = pool.get(q) or every
-        k = uses.get(q, 0)
-        uses[q] = k + 1
-        return clips[(i + k) % len(clips)]
+    def next_broll():
+        uses["b"] = uses.get("b", -1) + 1
+        return broll[uses["b"] % len(broll)]
 
     for ch_i, (chapter, beats) in enumerate(STORY):
         chapters.append((chapter, t))
@@ -386,18 +408,15 @@ def build(upload_dir, om_dir):
             start = t
             if beat[0] == "clip":
                 f = clip_files[beat[1]]
-                add(decode(f))
+                add(gain(decode(f), TARGET_LUFS - lufs(f)))  # every host clip at the narration's loudness
                 cuts.append({"id": f"c{ch_i}-{b_i}", "source": str(f.relative_to(pub)),
                              "in_seconds": round(start, 2), "out_seconds": round(t, 2)})
                 silence(0.35)
                 cuts[-1]["out_seconds"] = round(t, 2)  # hold the last frame through the breath
                 continue
             text, visuals = beat
-            for s in sentences(text):
-                pcm = np.concatenate([np.frombuffer(c.audio_int16_bytes, dtype=np.int16)
-                                      for c in voice.synthesize(speakable(s), cfg)])
-                pcm = np.interp(np.arange(0, len(pcm), voice.config.sample_rate / RATE),
-                                np.arange(len(pcm)), pcm).astype(np.int16)
+            for s_i, s in enumerate(sentences(text)):
+                pcm = speak(ch_i, b_i, s_i, s)
                 captions.extend(word_times(s, t, len(pcm) / RATE))
                 add(pcm)
                 silence(0.16)
@@ -407,14 +426,14 @@ def build(upload_dir, om_dir):
                 a, z = start + v_i * step, start + (v_i + 1) * step
                 vid = f"b{ch_i}-{b_i}-{v_i}"
                 if "stock" in v:
-                    for n, (src, x, y) in enumerate(fill(a, z, [stock_for(v["stock"], 0), stock_for(v["stock"], 1)])):
-                        cuts.append({"id": f"{vid}-{n}", "source": src, "in_seconds": x, "out_seconds": y})
+                    cuts.append({"id": vid, "source": next_broll(), "broll": True, "rate": 1, "clipSeconds": 4,
+                                 "in_seconds": round(a, 2), "out_seconds": round(z, 2)})
                     continue
                 cut = {k: val for k, val in v.items()}
                 if cut.get("source", "").startswith("@still:"):
                     cut["source"] = f"opus56/flow/{cut['source'][7:]}.png"
                 if cut.get("backgroundVideo", "").startswith("@stock:"):
-                    cut["backgroundVideo"] = stock_for(cut["backgroundVideo"][7:], v_i)[0]
+                    cut["backgroundVideo"] = next_broll()
                 cut.setdefault("source", "")
                 cut.update(id=vid, in_seconds=round(a, 2), out_seconds=round(z, 2))
                 cuts.append(cut)
@@ -425,6 +444,13 @@ def build(upload_dir, om_dir):
     import wave
     with wave.open(str(out / "narration.wav"), "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(RATE), w.writeframes(pcm.tobytes())
+    # final pass: true-peak limit the whole track so nothing clips
+    raw = out / "narration_raw.wav"
+    (out / "narration.wav").rename(raw)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", "alimiter=limit=0.84:level=false",
+                    "-ar", str(RATE), str(out / "narration.wav")], check=True)
+    raw.unlink()
+    subprocess.run(["cp", str(Path(__file__).parent / "remotion/FlowStyle.tsx"), str(Path(om_dir) / "remotion-composer/src/")], check=True)
     props = {"theme": "flat-motion-graphics", "cuts": cuts, "overlays": overlays, "captions": captions,
              "captionStyle": {"wordsPerPage": 6}, "audio": {"narration": {"src": "opus56/narration.wav", "volume": 1}}}
     (out / "props.json").write_text(json.dumps(props, indent=1))
@@ -434,7 +460,7 @@ def build(upload_dir, om_dir):
 if __name__ == "__main__":
     check()
     if len(sys.argv) > 2:
-        total, chapters, missing = build(sys.argv[1], sys.argv[2])
+        total, chapters, missing = build(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
         print(f"duration {total:.1f}s; stock queries with no clips: {missing}")
         for name, s in chapters:
             print(f"{int(s // 60)}:{int(s % 60):02d} {name}")
