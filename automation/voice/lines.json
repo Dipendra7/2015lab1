@@ -1,0 +1,506 @@
+[
+ {
+  "id": "0-1-0",
+  "text": "And this one is a big deal."
+ },
+ {
+  "id": "0-1-1",
+  "text": "On December twenty-first, Anthropic released two new models: Claude Opus 5 point 6 and Claude Sonnet 5 point 6."
+ },
+ {
+  "id": "0-1-2",
+  "text": "Same prices as before."
+ },
+ {
+  "id": "0-1-3",
+  "text": "A lot more capability."
+ },
+ {
+  "id": "0-1-4",
+  "text": "And some of the strictest safety rules Anthropic has ever shipped."
+ },
+ {
+  "id": "0-2-0",
+  "text": "Here's the context."
+ },
+ {
+  "id": "0-2-1",
+  "text": "OpenAI's GPT 6 Astra arrived back in September, and the comparison Anthropic uses now is against GPT 6 point 3 Astra and Google's Gemini 4 Neon."
+ },
+ {
+  "id": "0-2-2",
+  "text": "So this launch is Anthropic's answer in a very close race, and the timing, just before the holidays, is no accident."
+ },
+ {
+  "id": "0-3-0",
+  "text": "In the next ten minutes, I'll cover who gets which model, what the benchmarks really say against GPT 6 point 3 Astra and Gemini 4 Neon, what changed under the hood, the four adjustments builders need to make, and ten things worth building on day one."
+ },
+ {
+  "id": "0-3-1",
+  "text": "Let's get into it."
+ },
+ {
+  "id": "1-0-0",
+  "text": "Let's start with what actually launched."
+ },
+ {
+  "id": "1-0-1",
+  "text": "Anthropic calls Opus 5 point 6 a substantial improvement on Opus 5 point 5, at exactly the same price: four dollars per million input tokens and twenty dollars per million output tokens."
+ },
+ {
+  "id": "1-1-0",
+  "text": "The headline change is how it works."
+ },
+ {
+  "id": "1-1-1",
+  "text": "Anthropic says Opus 5 point 6 is more conscientious."
+ },
+ {
+  "id": "1-1-2",
+  "text": "It reads sources more deeply and does more to check its own work before answering."
+ },
+ {
+  "id": "1-1-3",
+  "text": "That matters, and we'll come back to the trade-off in a minute."
+ },
+ {
+  "id": "1-2-0",
+  "text": "The biggest jump is in vision and spatial awareness."
+ },
+ {
+  "id": "1-2-1",
+  "text": "In plain English: it's much better at building simulations and visualizations, front-end web work, reading dense charts and documents, producing 3 D models, and even creating its own images and videos."
+ },
+ {
+  "id": "1-3-0",
+  "text": "Sonnet 5 point 6 got a big upgrade too."
+ },
+ {
+  "id": "1-3-1",
+  "text": "It's greatly improved over Sonnet 5 point 5, still two dollars in and ten dollars out, and built for high-volume everyday work, like fixing bugs, drafting reports and filling in forms."
+ },
+ {
+  "id": "1-3-2",
+  "text": "Early testers say its answers are clearer and easier to read."
+ },
+ {
+  "id": "1-4-0",
+  "text": "Both models are rolling out in Claude Duet, Anthropic's proactive agent for everyday work."
+ },
+ {
+  "id": "1-4-1",
+  "text": "And their spatial skills power something new: Claude 3 D Builds, an artifact where Claude creates and refines 3 D models from your instructions."
+ },
+ {
+  "id": "1-4-2",
+  "text": "Opus can also now work for hours with little steering, like auditing a large codebase or tracing an outage to its root cause."
+ },
+ {
+  "id": "1-5-0",
+  "text": "For businesses with strict privacy needs, there's one more detail."
+ },
+ {
+  "id": "1-5-1",
+  "text": "Opus 5 point 6 is available with zero data retention for eligible enterprise customers, on the Claude Platform or through supported cloud partners."
+ },
+ {
+  "id": "2-1-0",
+  "text": "That's the short version."
+ },
+ {
+  "id": "2-1-1",
+  "text": "Here's the detail."
+ },
+ {
+  "id": "2-1-2",
+  "text": "On the free plan, Sonnet 5 point 6 is now the default model."
+ },
+ {
+  "id": "2-1-3",
+  "text": "Opus 5 point 6 needs a paid plan, which covers Pro, Max, Team and Enterprise."
+ },
+ {
+  "id": "2-2-0",
+  "text": "One catch for companies."
+ },
+ {
+  "id": "2-2-1",
+  "text": "On Enterprise, both models are off by default, and an owner turns them on in Organization settings, under Models."
+ },
+ {
+  "id": "2-2-2",
+  "text": "Access and defaults update on January fifth, unless an owner opts out first."
+ },
+ {
+  "id": "2-3-0",
+  "text": "And a holiday bonus."
+ },
+ {
+  "id": "2-3-1",
+  "text": "Anthropic is raising usage limits up to two times for eligible paid plans, from December twenty-first to January third."
+ },
+ {
+  "id": "2-3-2",
+  "text": "If you've been waiting to try a big project, this is the window."
+ },
+ {
+  "id": "2-4-0",
+  "text": "For developers, the model names are claude opus five six and claude sonnet five six, on the Claude Platform, AWS, Google Cloud and Microsoft Foundry, at the same token prices as the 5 point 5 models."
+ },
+ {
+  "id": "3-0-0",
+  "text": "Now the part everyone wants: the benchmarks."
+ },
+ {
+  "id": "3-0-1",
+  "text": "One honest note first."
+ },
+ {
+  "id": "3-0-2",
+  "text": "These numbers come from Anthropic's own announcement, mostly at each model's highest effort setting, so treat them as a starting point, not the final word."
+ },
+ {
+  "id": "3-1-0",
+  "text": "Agentic coding first."
+ },
+ {
+  "id": "3-1-1",
+  "text": "On FrontierCode 2 point 0, Opus 5 point 6 scores 57 point 6 percent."
+ },
+ {
+  "id": "3-1-2",
+  "text": "GPT 6 point 3 Astra scores 44 point 1, and Gemini 4 Neon 46 point 2."
+ },
+ {
+  "id": "3-1-3",
+  "text": "Even Sonnet 5 point 6, the cheaper model, beats both at 52 point 1."
+ },
+ {
+  "id": "3-2-0",
+  "text": "On Terminal-Bench 4 point 1 the gap is smaller: 73 percent for Opus, 67 point 3 for GPT 6 point 3 Astra, and 65 point 2 for Gemini 4 Neon."
+ },
+ {
+  "id": "3-3-0",
+  "text": "Against its own predecessor, the jump is clear."
+ },
+ {
+  "id": "3-3-1",
+  "text": "Opus 5 point 5 scored 47 point 3 on FrontierCode."
+ },
+ {
+  "id": "3-3-2",
+  "text": "Opus 5 point 6 scores 57 point 6."
+ },
+ {
+  "id": "3-3-3",
+  "text": "That's more than ten points in one release."
+ },
+ {
+  "id": "3-4-0",
+  "text": "On general intelligence, the Artificial Analysis index puts Opus 5 point 6 at 65, GPT 6 point 3 Astra at 61 and Gemini 4 Neon at 59."
+ },
+ {
+  "id": "3-4-1",
+  "text": "On legal work, Harvey's LAB benchmark gives Opus an Elo of 2219, ahead of GPT 6 point 3 Astra at 1996."
+ },
+ {
+  "id": "3-5-0",
+  "text": "But Opus doesn't win everything."
+ },
+ {
+  "id": "3-5-1",
+  "text": "On AutomationBench, which tests business workflows, Gemini 4 Neon leads with 71 percent, against 63 for Opus."
+ },
+ {
+  "id": "3-5-2",
+  "text": "If your work is mostly business automation, test both before you commit."
+ },
+ {
+  "id": "3-6-0",
+  "text": "Some races are almost tied."
+ },
+ {
+  "id": "3-6-1",
+  "text": "On Terminal-Bench Science, which tests agentic scientific research, Opus scores 79 point 3 percent and GPT 6 point 3 Astra 78 point 9."
+ },
+ {
+  "id": "3-6-2",
+  "text": "That's a rounding error, not a win."
+ },
+ {
+  "id": "3-7-0",
+  "text": "Where the new spatial skills show up is visual and physical work."
+ },
+ {
+  "id": "3-7-1",
+  "text": "On BenchCAD, a visual reasoning test with tools, Opus scores 91 point 4 percent."
+ },
+ {
+  "id": "3-7-2",
+  "text": "And in Anthropic's own robotics simulation runs, it scores 82 point 2, against 75 point 5 for GPT 6 point 3 Astra."
+ },
+ {
+  "id": "3-8-0",
+  "text": "And on healthcare, the HealthBench Professional score is close: 76 point 7 for Opus, 75 point 1 for Gemini 4 Neon, and 72 for GPT 6 point 3 Astra."
+ },
+ {
+  "id": "4-1-0",
+  "text": "Let's unpack that, starting with the guardrails."
+ },
+ {
+  "id": "4-1-1",
+  "text": "Anthropic built strong safeguards for the areas it sees as highest risk: biology, cybersecurity, cryptography, and a narrow slice of AI research, specifically training large language models from scratch."
+ },
+ {
+  "id": "4-1-2",
+  "text": "Not everyday coding."
+ },
+ {
+  "id": "4-2-0",
+  "text": "In most cases, a flagged request isn't refused."
+ },
+ {
+  "id": "4-2-1",
+  "text": "It's redirected to an earlier model, and you get a notification."
+ },
+ {
+  "id": "4-2-2",
+  "text": "Anthropic even held back the general release of Opus 5 point 6 to strengthen these protections."
+ },
+ {
+  "id": "4-3-0",
+  "text": "Anthropic admits these safeguards are conservative right now, and may block some valuable work."
+ },
+ {
+  "id": "4-3-1",
+  "text": "Their words: they would rather start too strict and narrow the rules over time than risk misuse."
+ },
+ {
+  "id": "4-3-2",
+  "text": "So if you work in security or biotech, expect some friction early on."
+ },
+ {
+  "id": "4-4-0",
+  "text": "The slower self-checks are the flip side of that conscientiousness."
+ },
+ {
+  "id": "4-4-1",
+  "text": "Opus checks more before it answers, so some replies take longer."
+ },
+ {
+  "id": "4-4-2",
+  "text": "For hard tasks, that's usually a good trade."
+ },
+ {
+  "id": "4-5-0",
+  "text": "On safety more broadly, Anthropic says both models matched or improved on its recent models on most measures of misaligned behaviour in its automated audit."
+ },
+ {
+  "id": "4-5-1",
+  "text": "It also published a full system card, and updated Claude's constitution, the document that describes how its models should behave."
+ },
+ {
+  "id": "4-6-0",
+  "text": "Now the four adjustments, mainly for anyone building on the API."
+ },
+ {
+  "id": "4-6-1",
+  "text": "One: structured outputs no longer guarantee a schema match."
+ },
+ {
+  "id": "4-6-2",
+  "text": "Validate what comes back, and be ready to retry."
+ },
+ {
+  "id": "4-7-0",
+  "text": "Two: thinking summaries no longer stream, so show users a progress indicator instead of an empty screen."
+ },
+ {
+  "id": "4-7-1",
+  "text": "Three: on Sonnet 5 point 6, thinking is now always on."
+ },
+ {
+  "id": "4-8-0",
+  "text": "And four: the default effort level on the new models is medium."
+ },
+ {
+  "id": "4-8-1",
+  "text": "If you want maximum quality on hard work, set the effort higher yourself, and test whether it's worth the extra cost."
+ },
+ {
+  "id": "5-1-0",
+  "text": "That's the only fair way to compare models."
+ },
+ {
+  "id": "5-1-1",
+  "text": "Benchmarks are a start, but your own prompts matter more."
+ },
+ {
+  "id": "5-1-2",
+  "text": "So here's the method."
+ },
+ {
+  "id": "5-1-3",
+  "text": "Use the exact same prompt for both models."
+ },
+ {
+  "id": "5-1-4",
+  "text": "Give each one a single run, with no retries and no cherry-picking."
+ },
+ {
+  "id": "5-2-0",
+  "text": "Keep the timer running, because speed is part of the result, especially now that Opus spends longer checking itself."
+ },
+ {
+  "id": "5-2-1",
+  "text": "Then score both on three things: does it work on the first run, does it look good, and how long did it take."
+ },
+ {
+  "id": "5-3-0",
+  "text": "Do that across a handful of real tasks from your own work, and you'll know more than any leaderboard can tell you."
+ },
+ {
+  "id": "5-4-0",
+  "text": "Here's an example."
+ },
+ {
+  "id": "5-4-1",
+  "text": "Prompt both models with: build a marble run with three ramps and a loop, in one HTML file."
+ },
+ {
+  "id": "5-4-2",
+  "text": "Run each once."
+ },
+ {
+  "id": "5-4-3",
+  "text": "Open the result."
+ },
+ {
+  "id": "5-4-4",
+  "text": "Does the marble actually roll and stay on the track?"
+ },
+ {
+  "id": "5-4-5",
+  "text": "Does it look like something you'd share?"
+ },
+ {
+  "id": "5-4-6",
+  "text": "Write down the time."
+ },
+ {
+  "id": "5-4-7",
+  "text": "Repeat for five tasks, and add up the scores."
+ },
+ {
+  "id": "6-1-0",
+  "text": "Here are ten ideas that play to what Opus 5 point 6 is best at: spatial reasoning, simulations, 3 D and visuals."
+ },
+ {
+  "id": "6-1-1",
+  "text": "Number one: a marble-run physics simulation, where you describe the track and Claude builds a working model you can watch roll."
+ },
+ {
+  "id": "6-2-0",
+  "text": "Two: a holiday laser light show, with beams, timing and colours you tweak in plain English."
+ },
+ {
+  "id": "6-2-1",
+  "text": "Three: a blacksmith forge with sparks and glowing metal, a great stress test for particle effects."
+ },
+ {
+  "id": "6-3-0",
+  "text": "Four: a 3 D-printable phone stand in Claude 3 D Builds, then refine it with instructions like make it ten degrees steeper."
+ },
+ {
+  "id": "6-3-1",
+  "text": "Five: a full stadium scene, which tests scale and detail."
+ },
+ {
+  "id": "6-4-0",
+  "text": "Six: an interactive floor plan you can explore like a hologram."
+ },
+ {
+  "id": "6-4-1",
+  "text": "Seven: a fantasy scene with a glowing portal, or a night-time globe of the Earth, to test lighting and atmosphere."
+ },
+ {
+  "id": "6-5-0",
+  "text": "Eight: hand it your densest chart or report and ask for the numbers back, since chart reading is one of the biggest upgrades."
+ },
+ {
+  "id": "6-5-1",
+  "text": "Nine: a live front-end dashboard from a rough sketch."
+ },
+ {
+  "id": "6-6-0",
+  "text": "And ten: let it audit a codebase you care about for an hour, with little steering, and see what it finds."
+ },
+ {
+  "id": "6-6-1",
+  "text": "Anthropic says this kind of long, independent work is where Opus 5 point 6 shines."
+ },
+ {
+  "id": "7-0-0",
+  "text": "Quick recap."
+ },
+ {
+  "id": "7-0-1",
+  "text": "Two new models at the same prices."
+ },
+ {
+  "id": "7-0-2",
+  "text": "Opus for paid plans, Sonnet as the new free default."
+ },
+ {
+  "id": "7-0-3",
+  "text": "Big gains in coding and visual work, with Gemini still ahead on business workflows."
+ },
+ {
+  "id": "7-0-4",
+  "text": "Stricter guardrails, more careful answers, and four changes for anyone building on the API."
+ },
+ {
+  "id": "7-1-0",
+  "text": "So, should you switch?"
+ },
+ {
+  "id": "7-1-1",
+  "text": "If you're on the free plan, you don't have to do anything."
+ },
+ {
+  "id": "7-1-2",
+  "text": "Sonnet 5 point 6 is already your default, and it's a real upgrade."
+ },
+ {
+  "id": "7-2-0",
+  "text": "If you pay for Claude and build things, switch to Opus 5 point 6 now, and use the double usage before January third to test it on your hardest work."
+ },
+ {
+  "id": "7-2-1",
+  "text": "If you build on the API, the price is the same, but validate structured outputs and set your effort level on purpose."
+ },
+ {
+  "id": "7-3-0",
+  "text": "And if your work touches biology, security or cryptography, expect some requests to be redirected for now."
+ },
+ {
+  "id": "7-3-1",
+  "text": "Opus 5 point 6 isn't perfect, but on coding and visual work it's a clear step forward."
+ },
+ {
+  "id": "7-4-0",
+  "text": "Which of the ten builds would you try first?"
+ },
+ {
+  "id": "7-4-1",
+  "text": "Tell me in the comments."
+ },
+ {
+  "id": "7-4-2",
+  "text": "And if this helped, subscribe, because next time I'll run these builds head to head, same prompt, one run each, timer running."
+ },
+ {
+  "id": "7-4-3",
+  "text": "See you there."
+ }
+]

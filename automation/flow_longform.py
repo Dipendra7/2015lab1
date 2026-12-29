@@ -438,3 +438,11 @@ if __name__ == "__main__":
         print(f"duration {total:.1f}s; stock queries with no clips: {missing}")
         for name, s in chapters:
             print(f"{int(s // 60)}:{int(s % 60):02d} {name}")
+
+
+def export_lines(path):
+    """Every narrated sentence in order, for voice cloning (automation/colab_voice.ipynb)."""
+    lines = [{"id": f"{c}-{b}-{s}", "text": speakable(x)} for c, (_, beats) in enumerate(STORY)
+             for b, beat in enumerate(beats) if beat[0] != "clip" for s, x in enumerate(sentences(beat[0]))]
+    Path(path).write_text(json.dumps(lines, indent=1))
+    return lines
